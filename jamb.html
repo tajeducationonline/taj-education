@@ -414,7 +414,12 @@ let submitted = false;
 function startExam() {
   const subject = document.getElementById("subject").value;
 
-  questions = questionBank[subject];
+questions = [...questionBank[subject]];
+
+for (let i = questions.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [questions[i], questions[j]] = [questions[j], questions[i]];
+}
   answers = Array(questions.length).fill(null);
   current = 0;
   seconds = 600;
