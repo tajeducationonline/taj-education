@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration | TAJ Education</title>
+  <style>
+    :root {
+      --navy: #0B2D6B;
+      --gold: #D4AF37;
+      --white: #FFFFFF;
+      --light: #F4F7FC;
+      --text: #202938;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--light);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 22px 16px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: var(--gold);
+    }
+
+    main {
+      max-width: 650px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+
+    .form-card {
+      background: var(--white);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(11, 45, 107, 0.08);
+    }
+
+    h2 {
+      color: var(--navy);
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 16px 0 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #CBD2DE;
+      border-radius: 7px;
+      font: inherit;
+      background: var(--white);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--navy);
+      color: var(--white);
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #16428C;
+    }
+
+    .note {
+      font-size: 14px;
+      color: #586174;
+      margin-top: 16px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 18px;
+      color: var(--navy);
+      font-weight: bold;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TAJ EDUCATION</h1>
+    <p>Learning. Growth. Opportunity.</p>
+  </header>
+
+  <main>
+    <section class="form-card">
+      <h2>Student Registration</h2>
+      <p>Complete the form below to begin your registration.</p>
+
+      <form id="registrationForm">
+        <label for="studentName">Student's full name *</label>
+        <input id="studentName" name="studentName" type="text" required>
+
+        <label for="phone">Phone number *</label>
+        <input id="phone" name="phone" type="tel" placeholder="e.g. 08012345678" required>
+
+        <label for="level">Class or level *</label>
+        <select id="level" name="level" required>
+          <option value="">Select class or level</option>
+          <option>Primary</option>
+          <option>JSS 1</option>
+          <option>JSS 2</option>
+          <option>JSS 3</option>
+          <option>SSS 1</option>
+          <option>SSS 2</option>
+          <option>SSS 3</option>
+          <option>JAMB candidate</option>
+          <option>Other</option>
+        </select>
+
+        <label for="subjects">Subjects of interest *</label>
+        <input id="subjects" name="subjects" type="text"
+               placeholder="e.g. Chemistry, Mathematics" required>
+
+        <label for="mode">Preferred learning mode *</label>
+        <select id="mode" name="mode" required>
+          <option value="">Choose learning mode</option>
+          <option>Online lessons</option>
+          <option>Offline / home lessons</option>
+          <option>Exam preparation</option>
+        </select>
+
+        <label for="exam">Exam (if applicable)</label>
+        <select id="exam" name="exam">
+          <option value="">Not applicable</option>
+          <option>WAEC</option>
+          <option>NECO</option>
+          <option>JAMB</option>
+          <option>GCE</option>
+          <option>Other</option>
+        </select>
+
+        <label for="message">Additional information (optional)</label>
+        <textarea id="message" name="message"
+                  placeholder="Any question or information you would like to share"></textarea>
+
+        <button type="submit">Continue to WhatsApp</button>
+      </form>
+
+      <p class="note">
+        When you continue, WhatsApp will open with your registration details
+        ready to send to TAJ Education. The website does not store this form.
+      </p>
+      <a class="back-link" href="index.html">← Back to homepage</a>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("registrationForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const fields = [
+        ["Student's full name", "studentName"],
+        ["Phone number", "phone"],
+        ["Class or level", "level"],
+        ["Subjects of interest", "subjects"],
+        ["Preferred learning mode", "mode"],
+        ["Exam", "exam"],
+        ["Additional information", "message"]
+      ];
+
+      let message = "Hello TAJ Education, I would like to register.\n\n";
+
+      fields.forEach(function(field) {
+        const value = document.getElementById(field[1]).value.trim();
+        if (value) {
+          message += field[0] + ": " + value + "\n";
+        }
+      });
+
+      const whatsappURL =
+        "https://wa.me/2348084390811?text=" + encodeURIComponent(message);
+
+      window.open(whatsappURL, "_blank");
+    });
+  </script>
+</body>
+</html>
