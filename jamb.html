@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAJ CBT | JAMB Practice</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f6fb;
+  color: #202938;
+}
+
+header {
+  background: #0B2D6B;
+  color: white;
+  text-align: center;
+  padding: 18px;
+}
+
+header h1 { margin: 0; }
+header p { color: #D4AF37; margin-bottom: 0; }
+
+.container {
+  max-width: 750px;
+  margin: 25px auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.07);
+  margin-bottom: 18px;
+}
+
+h2 { color: #0B2D6B; }
+
+select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+  margin: 10px 0 15px;
+}
+
+button {
+  background: #0B2D6B;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-size: 15px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+
+.secondary { background: #53647c; }
+.gold { background: #D4AF37; color: #17233a; }
+
+.top-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: bold;
+  color: #0B2D6B;
+}
+
+.question {
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 1.6;
+  margin: 20px 0;
+}
+
+.option {
+  display: block;
+  background: #f4f7fc;
+  padding: 13px;
+  border-radius: 6px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+
+.option input { margin-right: 9px; }
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+#examArea, #resultArea { display: none; }
+
+.question-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 15px;
+}
+
+.question-grid button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.question-grid button.answered {
+  background: #218653;
+}
+
+.note {
+  color: #596579;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  background: #0B2D6B;
+  color: white;
+  margin-top: 35px;
+}
+
+footer a { color: #D4AF37; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>TAJ CBT</h1>
+  <p>JAMB Subject Practice</p>
+</header>
+
+<main class="container">
+
+<section class="card" id="startArea">
+  <h2>Welcome to TAJ CBT</h2>
+  <p>Choose a subject and begin your practice examination.</p>
+
+  <label for="subject"><strong>Select Subject</strong></label>
+  <select id="subject">
+    <option value="English">Use of English</option>
+    <option value="Mathematics">Mathematics</option>
+    <option value="Chemistry">Chemistry</option>
+    <option value="Biology">Biology</option>
+    <option value="Physics">Physics</option>
+  </select>
+
+  <p><strong>Duration:</strong> 10 minutes</p>
+  <p><strong>Questions:</strong> 5 demonstration questions</p>
+
+  <button onclick="startExam()">Start Examination</button>
+
+  <p class="note">
+    These are original demonstration questions for testing the platform,
+    not official JAMB past questions.
+  </p>
+</section>
+
+<section class="card" id="examArea">
+
+  <div class="top-info">
+    <span id="subjectName">Subject</span>
+    <span id="timer">10:00</span>
+  </div>
+
+  <hr>
+
+  <p id="questionNumber"></p>
+  <div class="question" id="questionText"></div>
+
+  <div id="options"></div>
+
+  <div class="navigation">
+    <button class="secondary" id="previousBtn"
+      onclick="previousQuestion()">Previous</button>
+
+    <button id="nextBtn"
+      onclick="nextQuestion()">Next</button>
+  </div>
+
+  <hr>
+
+  <strong>Question Navigator</strong>
+  <div class="question-grid" id="questionGrid"></div>
+
+  <p class="note">Green numbers indicate questions you have answered.</p>
+
+  <button class="gold" onclick="submitExam()">Submit Examination</button>
+
+</section>
+
+<section class="card" id="resultArea">
+  <h2>Examination Result</h2>
+  <h3 id="score"></h3>
+  <p id="percentage"></p>
+  <p id="remark"></p>
+
+  <button onclick="reviewAnswers()">Review Answers</button>
+  <button class="gold" onclick="retakeExam()">Retake Examination</button>
+  <a href="cbt.html"><button class="secondary">CBT Home</button></a>
+
+  <div id="reviewArea"></div>
+</section>
+
+</main>
+
+<footer>
+  <strong>TAJ CBT</strong>
+  <p>Powered by TAJ Education</p>
+  <a href="index.html">Back to TAJ Education</a>
+</footer>
+
+<script>
+
+const questionBank = {
+
+  Chemistry: [
+    {
+      q: "What is the chemical symbol for Sodium?",
+      o: ["So", "Na", "S", "N"],
+      a: 1,
+      e: "Sodium has the chemical symbol Na."
+    },
+    {
+      q: "Which gas is released during photosynthesis?",
+      o: ["Nitrogen", "Carbon dioxide", "Oxygen", "Hydrogen"],
+      a: 2,
+      e: "Oxygen is released during photosynthesis."
+    },
+    {
+      q: "What is the pH of a neutral solution at 25°C?",
+      o: ["0", "5", "7", "14"],
+      a: 2,
+      e: "A neutral solution has a pH of 7 at 25°C."
+    },
+    {
+      q: "Which of these is a noble gas?",
+      o: ["Oxygen", "Chlorine", "Neon", "Hydrogen"],
+      a: 2,
+      e: "Neon belongs to Group 18, the noble gases."
+    },
+    {
+      q: "The smallest particle of an element that retains its chemical properties is called?",
+      o: ["Molecule", "Atom", "Ion", "Compound"],
+      a: 1,
+      e: "An atom is the smallest particle of an element that retains its chemical properties."
+    }
+  ],
+
+  Biology: [
+    {
+      q: "Which organelle is responsible for photosynthesis?",
+      o: ["Mitochondrion", "Chloroplast", "Nucleus", "Ribosome"],
+      a: 1,
+      e: "Photosynthesis takes place in the chloroplast."
+    },
+    {
+      q: "What is the basic unit of life?",
+      o: ["Tissue", "Organ", "Cell", "System"],
+      a: 2,
+      e: "The cell is the basic unit of life."
+    },
+    {
+      q: "Which blood cells help in fighting infections?",
+      o: ["Red blood cells", "White blood cells", "Platelets", "Plasma"],
+      a: 1,
+      e: "White blood cells help defend the body against infections."
+    },
+    {
+      q: "Which part of a plant absorbs water from the soil?",
+      o: ["Leaf", "Stem", "Flower", "Root"],
+      a: 3,
+      e: "Roots absorb water and mineral salts from the soil."
+    },
+    {
+      q: "The male reproductive part of a flower is called?",
+      o: ["Pistil", "Stamen", "Sepal", "Petal"],
+      a: 1,
+      e: "The stamen is the male reproductive part of a flower."
+    }
+  ],
+
+  Mathematics: [
+    {
+      q: "What is 15 × 4?",
+      o: ["45", "50", "60", "65"],
+      a: 2,
+      e: "15 multiplied by 4 equals 60."
+    },
+    {
+      q: "Solve: 2x + 4 = 10.",
+      o: ["2", "3", "4", "5"],
+      a: 1,
+      e: "2x = 6, therefore x = 3."
+    },
+    {
+      q: "What is the square root of 144?",
+      o: ["10", "11", "12", "14"],
+      a: 2,
+      e: "12 multiplied by 12 equals 144."
+    },
+    {
+      q: "What is the sum of angles in a triangle?",
+      o: ["90°", "180°", "270°", "360°"],
+      a: 1,
+      e: "The interior angles of a triangle add up to 180°."
+    },
+    {
+      q: "Express 0.5 as a fraction in its simplest form.",
+      o: ["1/4", "1/2", "2/3", "3/4"],
+      a: 1,
+      e: "0.5 is equal to one-half."
+    }
+  ],
+
+  Physics: [
+    {
+      q: "What is the SI unit of force?",
+      o: ["Joule", "Watt", "Newton", "Pascal"],
+      a: 2,
+      e: "Force is measured in Newtons."
+    },
+    {
+      q: "Which instrument measures electric current?",
+      o: ["Voltmeter", "Ammeter", "Barometer", "Thermometer"],
+      a: 1,
+      e: "An ammeter measures electric current."
+    },
+    {
+      q: "What is the approximate speed of light in a vacuum?",
+      o: ["3 × 10⁶ m/s", "3 × 10⁸ m/s", "3 × 10⁴ m/s", "3 × 10² m/s"],
+      a: 1,
+      e: "The speed of light in a vacuum is approximately 3 × 10⁸ m/s."
+    },
+    {
+      q: "Which form of energy is stored in a stretched spring?",
+      o: ["Kinetic", "Chemical", "Elastic potential", "Sound"],
+      a: 2,
+      e: "A stretched spring stores elastic potential energy."
+    },
+    {
+      q: "The SI unit of power is?",
+      o: ["Watt", "Joule", "Newton", "Metre"],
+      a: 0,
+      e: "Power is measured in watts."
+    }
+  ],
+
+  English: [
+    {
+      q: "Choose the correct plural of 'child'.",
+      o: ["Childs", "Children", "Childes", "Childrens"],
+      a: 1,
+      e: "The plural of child is children."
+    },
+    {
+      q: "Choose the opposite of 'ancient'.",
+      o: ["Old", "Modern", "Historic", "Past"],
+      a: 1,
+      e: "Modern is the opposite of ancient."
+    },
+    {
+      q: "Which of these is a noun?",
+      o: ["Quickly", "Beautiful", "Teacher", "Run"],
+      a: 2,
+      e: "Teacher is a noun because it names a person."
+    },
+    {
+      q: "Choose the correct sentence.",
+      o: [
+        "She go to school.",
+        "She going to school.",
+        "She goes to school.",
+        "She gone to school."
+      ],
+      a: 2,
+      e: "She goes to school is grammatically correct."
+    },
+    {
+      q: "What is the synonym of 'happy'?",
+      o: ["Angry", "Joyful", "Sad", "Tired"],
+      a: 1,
+      e: "Joyful means happy."
+    }
+  ]
+
+};
+
+let questions = [];
+let answers = [];
+let current = 0;
+let seconds = 600;
+let timerInterval;
+let submitted = false;
+
+function startExam() {
+  const subject = document.getElementById("subject").value;
+
+  questions = questionBank[subject];
+  answers = Array(questions.length).fill(null);
+  current = 0;
+  seconds = 600;
+  submitted = false;
+
+  document.getElementById("startArea").style.display = "none";
+  document.getElementById("examArea").style.display = "block";
+  document.getElementById("resultArea").style.display = "none";
+  document.getElementById("subjectName").textContent = subject;
+
+  createNavigator();
+  showQuestion();
+  updateTimer();
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(function() {
+    seconds--;
+    updateTimer();
+
+    if (seconds <= 0) {
+      submitExam();
+    }
+  }, 1000);
+}
+
+function updateTimer() {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+
+  document.getElementById("timer").textContent =
+    String(mins).padStart(2, "0") + ":" +
+    String(secs).padStart(2, "0");
+}
+
+function showQuestion() {
+  const q = questions[current];
+
+  document.getElementById("questionNumber").textContent =
+    "Question " + (current + 1) + " of " + questions.length;
+
+  document.getElementById("questionText").textContent = q.q;
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.o.forEach(function(option, index) {
+    const label = document.createElement("label");
+    label.className = "option";
+
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "answer";
+    radio.value = index;
+    radio.checked = answers[current] === index;
+    radio.addEventListener("change", function() {
+      answers[current] = index;
+      updateNavigator();
+    });
+
+    label.appendChild(radio);
+    label.appendChild(document.createTextNode(
+      String.fromCharCode(65 + index) + ". " + option
+    ));
+
+    options.appendChild(label);
+  });
+
+  document.getElementById("previousBtn").disabled = current === 0;
+
+  document.getElementById("nextBtn").textContent =
+    current === questions.length - 1 ? "Last Question" : "Next";
+
+  updateNavigator();
+}
+
+function createNavigator() {
+  const grid = document.getElementById("questionGrid");
+  grid.innerHTML = "";
+
+  questions.forEach(function(q, index) {
+    const button = document.createElement("button");
+    button.textContent = index + 1;
+    button.addEventListener("click", function() {
+      current = index;
+      showQuestion();
+    });
+    grid.appendChild(button);
+  });
+}
+
+function updateNavigator() {
+  const buttons = document.getElementById("questionGrid").children;
+
+  for (let i = 0; i < buttons.length; i++) {
+    buttons[i].className = answers[i] !== null ? "answered" : "";
+  }
+}
+
+function previousQuestion() {
+  if (current > 0) {
+    current--;
+    showQuestion();
+  }
+}
+
+function nextQuestion() {
+  if (current < questions.length - 1) {
+    current++;
+    showQuestion();
+  }
+}
+
+function submitExam() {
+  if (submitted) return;
+
+  const unanswered = answers.filter(a => a === null).length;
+
+  if (seconds > 0 && unanswered > 0) {
+    const confirmSubmit = confirm(
+      "You have " + unanswered +
+      " unanswered question(s). Submit anyway?"
+    );
+    if (!confirmSubmit) return;
+  }
+
+  submitted = true;
+  clearInterval(timerInterval);
+
+  let score = 0;
+
+  questions.forEach(function(q, index) {
+    if (answers[index] === q.a) score++;
+  });
+
+  const percent = Math.round(score / questions.length * 100);
+
+  document.getElementById("examArea").style.display = "none";
+  document.getElementById("resultArea").style.display = "block";
+
+  document.getElementById("score").textContent =
+    "Your Score: " + score + " / " + questions.length;
+
+  document.getElementById("percentage").textContent =
+    "Percentage: " + percent + "%";
+
+  document.getElementById("remark").textContent =
+    percent >= 70 ? "Excellent work! Keep practising." :
+    percent >= 50 ? "Good effort. More practice will help." :
+    "Keep studying and try again. You can improve!";
+
+  document.getElementById("reviewArea").innerHTML = "";
+}
+
+function reviewAnswers() {
+  const area = document.getElementById("reviewArea");
+  area.innerHTML = "<h3>Answer Review</h3>";
+
+  questions.forEach(function(q, index) {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    const title = document.createElement("strong");
+    title.textContent = (index + 1) + ". " + q.q;
+    item.appendChild(title);
+
+    const yourAnswer = document.createElement("p");
+    yourAnswer.textContent = "Your answer: " +
+      (answers[index] === null ? "Not answered" :
+      String.fromCharCode(65 + answers[index]) + ". " + q.o[answers[index]]);
+    item.appendChild(yourAnswer);
+
+    const correct = document.createElement("p");
+    correct.textContent = "Correct answer: " +
+      String.fromCharCode(65 + q.a) + ". " + q.o[q.a];
+    item.appendChild(correct);
+
+    const explanation = document.createElement("p");
+    explanation.textContent = "Explanation: " + q.e;
+    item.appendChild(explanation);
+
+    area.appendChild(item);
+  });
+}
+
+function retakeExam() {
+  clearInterval(timerInterval);
+  document.getElementById("resultArea").style.display = "none";
+  document.getElementById("startArea").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
